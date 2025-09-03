@@ -1,0 +1,96 @@
+<!-- templates/dashboard.html -->
+
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4>Welcome, {{ user.username }}!</h4>
+  <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+</div>
+
+<div class="container mt-5">
+  <div class="card shadow-lg p-4">
+    <h2 class="text-center mb-4">🌐 Currency Converter</h2>
+
+    <form id="converter-form">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label for="fromCurrency" class="form-label">From Currency</label>
+          <select id="fromCurrency" class="form-select" required></select>
+        </div>
+        <div class="col-md-6">
+          <label for="toCurrency" class="form-label">To Currency</label>
+          <select id="toCurrency" class="form-select" required></select>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label for="amount" class="form-label">Amount</label>
+          <input type="number" id="amount" class="form-control" placeholder="Enter amount" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label d-block">&nbsp;</label>
+          <button type="submit" class="btn btn-primary w-100">Convert</button>
+        </div>
+      </div>
+    </form>
+
+    <div id="result" class="alert alert-info text-center d-none mt-4"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const fromSelect = document.getElementById("fromCurrency");
+  const toSelect = document.getElementById("toCurrency");
+  const form = document.getElementById("converter-form");
+  const resultBox = document.getElementById("result");
+
+  fetch("/api/currencies/")
+    .then(res => res.json())
+    .then(data => {
+      if (data.currencies) {
+        data.currencies.forEach(currency => {
+          const option1 = document.createElement("option");
+          option1.value = currency;
+          option1.text = currency;
+          const option2 = option1.cloneNode(true);
+
+          fromSelect.appendChild(option1);
+          toSelect.appendChild(option2);
+        });
+
+        // Default values
+        fromSelect.value = "GBP";
+        toSelect.value = "PGK";
+      }
+    });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const amount = parseFloat(document.getElementById("amount").value);
+    const from = fromSelect.value;
+    const to = toSelect.value;
+
+    fetch(`https://v6.exchangerate-api.com/v6/f9967fa3845cfc27e4a6a513/pair/${from}/${to}/${amount}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.result === "success") {
+          resultBox.classList.remove("d-none");
+          resultBox.textContent = `${amount} ${from} = ${data.conversion_result.toFixed(2)} ${to}`;
+        } else {
+          resultBox.classList.remove("d-none");
+          resultBox.classList.replace("alert-info", "alert-danger");
+          resultBox.textContent = "Failed to convert.";
+        }
+      })
+      .catch(err => {
+        resultBox.classList.remove("d-none");
+        resultBox.classList.replace("alert-info", "alert-danger");
+        resultBox.textContent = "Error contacting conversion API.";
+      });
+  });
+});
+</script>
+{% endblock %}

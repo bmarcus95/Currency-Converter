@@ -1,0 +1,9 @@
+{% extends 'core/base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+    <div class="text-center">
+        <h2 class="mb-3">Welcome to Currency Converter</h2>
+        <a href="{% url 'login' %}" class="btn btn-primary me-2">Login</a>
+        <a href="{% url 'register' %}" class="btn btn-secondary">Register</a>
+    </div>
+{% endblock %}
